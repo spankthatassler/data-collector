@@ -1,0 +1,44 @@
+name: timing
+on:
+  schedule:
+    - cron: "0 13 * * *"
+    - cron: "0 16 * * *"
+    - cron: "0 19 * * *"
+    - cron: "0 22 * * *"
+    - cron: "30 0 * * *"
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: timing
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.repository == 'spankthatassler/data-collector'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect
+        env:
+          SNAP_KEY: ${{ secrets.SNAP_KEY }}
+        run: |
+          [ -n "$SNAP_KEY" ] || { echo "SNAP_KEY missing"; exit 1; }
+          python fiveyear/live/timing_snap.py --out timing > /dev/null 2>&1 && R=ok || R=failed
+          for f in timing/*/*.json.gz; do
+            [ -e "$f" ] || continue
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:SNAP_KEY -in "$f" -out "$f.enc" && rm -f "$f"
+          done
+          echo "run: $R"
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add timing/*/*.enc 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "timing $(TZ=America/Chicago date '+%F %H:%M')"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*7)); done

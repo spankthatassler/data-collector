@@ -2,3 +2,4 @@ snap/**/*.json.gz
 test/**/*.json.gz
 *.log
 __pycache__/
+timing/**/*.json.gz
