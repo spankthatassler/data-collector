@@ -1,0 +1,91 @@
+name: collect
+on:
+  schedule:
+    - cron: "26 15 * * *"
+    - cron: "26 16 * * *"
+    - cron: "35 22 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "morning | nhl"
+        default: "morning"
+  push:
+    paths: ["go.txt"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.repository == 'spankthatassler/data-collector'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Which slot
+        id: gate
+        env:
+          EV: ${{ github.event_name }}
+          SCHED: ${{ github.event.schedule }}
+          SLOT: ${{ inputs.slot }}
+        run: |
+          python3 - <<'PY'
+          import datetime, os, zoneinfo
+          t = datetime.datetime.now(zoneinfo.ZoneInfo("America/Chicago"))
+          ev, sched = os.environ["EV"], os.environ.get("SCHED", "")
+          test = "false"
+          if ev == "schedule":
+              if sched.startswith("35 22"):
+                  slot = "nhl"
+              else:
+                  cdt = t.utcoffset().total_seconds() == -5 * 3600
+                  ok = sched.startswith("26 15") == cdt and (10, 20) <= (t.hour, t.minute) and t.hour < 18
+                  slot = "morning" if ok else ""
+          else:
+              slot, test = (os.environ.get("SLOT") or "morning"), "true"
+          open(os.environ["GITHUB_OUTPUT"], "a").write("slot=%s\ntest=%s\n" % (slot, test))
+          PY
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.slot != ''
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.slot != ''
+        with:
+          python-version: "3.12"
+      - name: Collect
+        if: steps.gate.outputs.slot != ''
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          SNAP_KEY: ${{ secrets.SNAP_KEY }}
+          SLOT: ${{ steps.gate.outputs.slot }}
+          TEST: ${{ steps.gate.outputs.test }}
+        run: |
+          set -u
+          [ -n "$SNAP_KEY" ] || { echo "SNAP_KEY missing"; exit 1; }
+          OUT=snap; [ "$TEST" = "true" ] && OUT=test/snap
+          enc() { openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:SNAP_KEY -in "$1" -out "$1.enc"; }
+          dec() { openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:SNAP_KEY -in "$1" -out "${1%.enc}"; }
+          for f in $(ls -d $OUT/*/books.json.gz.enc 2>/dev/null | tail -2); do dec "$f"; done
+          python fiveyear/live/books_snap.py --slot "$SLOT" --out "$OUT" > run.log 2>&1 && R=ok || R=failed
+          D=$(TZ=America/Chicago date +%F)
+          python3 - "$OUT/$D/books.json.gz" "$SLOT" > status.txt <<'PY' || echo "no snapshot file" > status.txt
+          import gzip, json, sys
+          d = json.load(gzip.open(sys.argv[1])); s = d["slots"].get(sys.argv[2], {})
+          for k in ("oddsapi", "oddspapi", "polymarket"):
+              print(k, "ok" if s.get(k) else "empty")
+          print("errors", len(s.get("errors") or []))
+          PY
+          mkdir -p logs
+          cp run.log "logs/$D-$SLOT.log" && enc "logs/$D-$SLOT.log" && rm -f "logs/$D-$SLOT.log"
+          for f in $OUT/*/books.json.gz; do [ -e "$f" ] && enc "$f"; done
+          if [ "$TEST" = "true" ]; then { echo "run: $R"; cat status.txt; } > test/status.txt; fi
+          echo "run: $R"
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add $OUT/*/books.json.gz.enc logs/*.enc fiveyear/live/books_usage.json fiveyear/live/cache/oddspapi
+          [ "$TEST" = "true" ] && git add test/status.txt
+          git diff --cached --quiet && exit 0
+          git commit -qm "data $(TZ=America/Chicago date '+%F %H:%M')"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*7)); done
