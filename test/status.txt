@@ -1,0 +1,5 @@
+run: ok
+oddsapi ok
+oddspapi ok
+polymarket ok
+errors 0
