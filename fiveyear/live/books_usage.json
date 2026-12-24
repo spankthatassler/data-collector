@@ -4,7 +4,7 @@
   "used": 84,
   "remaining": 416,
   "limit": 500,
-  "at": "2026-12-23T21:26:40Z"
+  "at": "2026-12-24T02:53:36Z"
  },
  "oddspapi": {
   "request_limit": 250,
@@ -47,7 +47,8 @@
   },
   "2026-12-23": {
    "oddsapi_morning": 9,
-   "oddspapi": 2
+   "oddspapi": 2,
+   "oddsapi_nhl": 0
   }
  }
 }
