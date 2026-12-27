@@ -1,15 +1,15 @@
 {
  "month": "2026-12",
  "oddsapi": {
-  "used": 108,
-  "remaining": 392,
+  "used": 117,
+  "remaining": 383,
   "limit": 500,
-  "at": "2026-12-27T01:49:33Z"
+  "at": "2026-12-27T20:51:57Z"
  },
  "oddspapi": {
   "request_limit": 250,
-  "request_count": 86,
-  "at": "2026-12-26T20:15:18Z"
+  "request_count": 88,
+  "at": "2026-12-27T20:52:02Z"
  },
  "days": {
   "2026-12-16": {
@@ -64,6 +64,10 @@
    "oddsapi_morning": 9,
    "oddspapi": 2,
    "oddsapi_nhl": 3
+  },
+  "2026-12-27": {
+   "oddsapi_morning": 9,
+   "oddspapi": 2
   }
  }
 }
