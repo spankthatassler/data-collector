@@ -1,92 +1,20 @@
 {
- "month": "2026-12",
+ "month": "2027-01",
  "oddsapi": {
-  "used": 0,
-  "remaining": 500,
+  "used": 18,
+  "remaining": 482,
   "limit": 500,
-  "at": "2027-01-01T03:05:20Z"
+  "at": "2027-01-01T22:23:17Z"
  },
  "oddspapi": {
   "request_limit": 250,
-  "request_count": 94,
-  "at": "2026-12-31T22:01:45Z"
+  "request_count": 4,
+  "at": "2027-01-01T22:23:22Z"
  },
  "days": {
-  "2026-12-16": {
-   "oddsapi_nhl": 3,
+  "2027-01-01": {
    "oddsapi_morning": 9,
-   "oddspapi": 4
-  },
-  "2026-12-17": {
-   "oddsapi_nhl": 3
-  },
-  "2026-12-18": {
-   "oddsapi_morning": 9,
-   "oddspapi": 2,
-   "oddsapi_nhl": 3
-  },
-  "2026-12-19": {
-   "oddsapi_morning": 9,
-   "oddspapi": 2,
-   "oddsapi_nhl": 3
-  },
-  "2026-12-20": {
-   "oddsapi_morning": 9,
-   "oddspapi": 3,
-   "oddsapi_nhl": 0
-  },
-  "2026-12-21": {
-   "oddsapi_morning": 9,
-   "oddspapi": 2,
-   "oddsapi_nhl": 0
-  },
-  "2026-12-22": {
-   "oddsapi_morning": 9,
-   "oddspapi": 2,
-   "oddsapi_nhl": 0
-  },
-  "2026-12-23": {
-   "oddsapi_morning": 9,
-   "oddspapi": 2,
-   "oddsapi_nhl": 0
-  },
-  "2026-12-24": {
-   "oddsapi_morning": 6,
-   "oddspapi": 2,
-   "oddsapi_nhl": 0
-  },
-  "2026-12-25": {
-   "oddsapi_morning": 6,
-   "oddspapi": 2,
-   "oddsapi_nhl": 0
-  },
-  "2026-12-26": {
-   "oddsapi_morning": 9,
-   "oddspapi": 2,
-   "oddsapi_nhl": 3
-  },
-  "2026-12-27": {
-   "oddsapi_morning": 9,
-   "oddspapi": 2,
-   "oddsapi_nhl": 0
-  },
-  "2026-12-28": {
-   "oddsapi_nhl": 0
-  },
-  "2026-12-29": {
-   "oddsapi_morning": 9,
-   "oddspapi": 2,
-   "oddsapi_nhl": 3
-  },
-  "2026-12-30": {
-   "oddsapi_morning": 9,
-   "oddspapi": 2,
-   "oddsapi_nhl": 3
-  },
-  "2026-12-31": {
-   "oddsapi_morning": 9,
-   "oddspapi": 2,
-   "oddsapi_nhl": 0
+   "oddspapi": 2
   }
  }
 }
